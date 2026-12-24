@@ -3,13 +3,29 @@
 :root {
   --background: #fcfaf7;
   --foreground: #171717;
+  --ink: #0b1026;
+  --ink-soft: #45425a;
+  --crimson: #b4232f;
+  --crimson-deep: #7a1f2b;
+  --gold: #f2c744;
+  --forest: #2f6b4f;
+  --paper: #fbf6ee;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-crimson: var(--crimson);
+  --color-crimson-deep: var(--crimson-deep);
+  --color-gold: var(--gold);
+  --color-forest: var(--forest);
+  --color-paper: var(--paper);
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 
 body {
@@ -84,5 +100,354 @@ body {
   .unwrap-window-glow,
   .unwrap-card-settle {
     animation: none !important;
+  }
+}
+
+/* -------------------------------------------------------------------- */
+/* Landing page                                                          */
+/*                                                                        */
+/* Namespaced with `uw-` so nothing here can collide with the preview     */
+/* scene/card rules above. Every animation is opacity/transform only,     */
+/* runs in CSS (the landing page stays a server component with no client  */
+/* JS), and is switched off under prefers-reduced-motion.                 */
+/* -------------------------------------------------------------------- */
+
+.uw-backdrop {
+  background:
+    radial-gradient(58% 48% at 88% 4%, rgba(242, 199, 68, 0.16) 0%, rgba(242, 199, 68, 0) 62%),
+    radial-gradient(52% 44% at 4% 88%, rgba(180, 35, 47, 0.09) 0%, rgba(180, 35, 47, 0) 66%);
+}
+
+.uw-dots {
+  background-image: radial-gradient(rgba(11, 16, 38, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(58% 58% at 72% 24%, #000 0%, transparent 76%);
+  mask-image: radial-gradient(58% 58% at 72% 24%, #000 0%, transparent 76%);
+}
+
+@keyframes uw-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes uw-step-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes uw-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(3deg);
+  }
+}
+
+.uw-enter {
+  animation: uw-fade-up 700ms var(--ease-out-soft) var(--uw-delay, 0ms) both;
+}
+
+.uw-float {
+  animation: uw-drift var(--uw-duration, 7s) ease-in-out var(--uw-delay, 0ms)
+    infinite;
+}
+
+/* Scroll reveal is a progressive enhancement: browsers without
+   animation-timeline simply show the cards in their final state. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .uw-step-reveal {
+      animation: uw-step-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+/* Buttons ------------------------------------------------------------- */
+
+.uw-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.8rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 200ms var(--ease-out-soft),
+    box-shadow 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.uw-button svg {
+  flex: none;
+  transition: transform 200ms var(--ease-out-soft);
+}
+
+.uw-button:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.uw-button:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 3px;
+}
+
+.uw-button-primary {
+  color: #fff;
+  background: linear-gradient(135deg, #c22a37 0%, var(--crimson) 45%, var(--crimson-deep) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 12px 26px -12px rgba(122, 31, 43, 0.7);
+}
+
+.uw-button-ghost {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(11, 16, 38, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.uw-button-light {
+  color: var(--ink);
+  background: linear-gradient(180deg, #fffdf8 0%, #f6ecd9 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 14px 30px -14px rgba(0, 0, 0, 0.6);
+}
+
+.uw-button-light:focus-visible {
+  outline-color: var(--gold);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .uw-button:hover {
+    transform: translateY(-1px);
+  }
+
+  .uw-button:hover .uw-button-arrow {
+    transform: translateX(3px);
+  }
+
+  .uw-button:hover .uw-button-arrow-down {
+    transform: translateY(2px);
+  }
+
+  .uw-button-primary:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 18px 32px -14px rgba(122, 31, 43, 0.75);
+  }
+
+  .uw-button-ghost:hover {
+    background: #fff;
+    border-color: rgba(11, 16, 38, 0.28);
+    box-shadow: 0 12px 24px -16px rgba(11, 16, 38, 0.4);
+  }
+
+  .uw-button-light:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 20px 36px -14px rgba(0, 0, 0, 0.65);
+  }
+}
+
+/* Header / footer links ----------------------------------------------- */
+
+.uw-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.uw-link svg {
+  transition: transform 200ms var(--ease-out-soft);
+}
+
+.uw-link:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 4px;
+  border-radius: 0.35rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .uw-link:hover {
+    color: var(--crimson);
+  }
+
+  .uw-link:hover svg {
+    transform: translateX(2px);
+  }
+}
+
+/* Hero decorative card ------------------------------------------------- */
+
+.uw-hero-scene {
+  perspective: 1500px;
+}
+
+.uw-hero-frame {
+  transform-style: preserve-3d;
+  transition: transform 500ms var(--ease-out-soft);
+}
+
+.uw-hero-cover {
+  transform-origin: left center;
+  transform: rotateY(0deg);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition: transform 800ms var(--ease-out-soft);
+}
+
+.uw-card-arrow {
+  transition: transform 200ms var(--ease-out-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .uw-hero-card:hover .uw-hero-frame {
+    transform: translateY(-4px);
+  }
+
+  .uw-hero-card:hover .uw-hero-cover,
+  .uw-hero-card:focus-visible .uw-hero-cover {
+    transform: rotateY(-32deg);
+  }
+
+  .uw-hero-card:hover .uw-card-arrow {
+    transform: translateX(3px);
+  }
+}
+
+/* Step cards ---------------------------------------------------------- */
+
+.uw-step-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  height: 100%;
+  padding: 1.5rem;
+  border: 1px solid rgba(11, 16, 38, 0.09);
+  border-radius: 1.5rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(251, 246, 238, 0.9) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 20px 44px -34px rgba(11, 16, 38, 0.5);
+  transition:
+    transform 260ms var(--ease-out-soft),
+    border-color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+@media (min-width: 1024px) {
+  .uw-step-card {
+    padding: 1.75rem;
+  }
+}
+
+.uw-step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.9rem;
+  color: var(--crimson-deep);
+  background: linear-gradient(145deg, rgba(242, 199, 68, 0.28) 0%, rgba(180, 35, 47, 0.1) 100%);
+  box-shadow: inset 0 0 0 1px rgba(180, 35, 47, 0.12);
+  transition: transform 260ms var(--ease-out-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .uw-step-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(180, 35, 47, 0.28);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 30px 52px -32px rgba(11, 16, 38, 0.45);
+  }
+
+  .uw-step-card:hover .uw-step-icon {
+    transform: translateY(-2px) rotate(-3deg);
+  }
+}
+
+/* Closing band -------------------------------------------------------- */
+
+.uw-band {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2rem;
+  background:
+    radial-gradient(105% 130% at 88% 0%, rgba(242, 199, 68, 0.2) 0%, rgba(242, 199, 68, 0) 48%),
+    radial-gradient(100% 120% at 8% 100%, rgba(180, 35, 47, 0.36) 0%, rgba(180, 35, 47, 0) 58%),
+    linear-gradient(135deg, #0b1026 0%, #131a3a 55%, #1c1538 100%);
+  box-shadow: 0 34px 64px -38px rgba(11, 16, 38, 0.7);
+}
+
+/* Reduced motion: show everything in its resting state ---------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .uw-enter,
+  .uw-float,
+  .uw-step-reveal,
+  .uw-hero-frame,
+  .uw-hero-cover,
+  .uw-card-arrow,
+  .uw-button,
+  .uw-button svg,
+  .uw-link,
+  .uw-link svg,
+  .uw-step-card,
+  .uw-step-icon {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .uw-enter,
+  .uw-step-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .uw-hero-cover {
+    transform: none !important;
+  }
+
+  .uw-button:hover,
+  .uw-button:hover svg,
+  .uw-link:hover svg,
+  .uw-hero-card:hover .uw-hero-frame,
+  .uw-hero-card:hover .uw-card-arrow,
+  .uw-step-card:hover,
+  .uw-step-card:hover .uw-step-icon {
+    transform: none !important;
   }
 }
