@@ -16,3 +16,73 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+/* -------------------------------------------------------------------- */
+/* Christmas scene + card motion                                         */
+/*                                                                        */
+/* Every animated property below is transform/opacity only, so it stays  */
+/* cheap on low-end phones. Durations are controlled from the React side */
+/* (useRevealAnimation) so the state machine and this CSS never drift    */
+/* out of sync; prefers-reduced-motion is respected both here (as a      */
+/* belt-and-braces fallback) and in that hook.                          */
+/* -------------------------------------------------------------------- */
+
+@keyframes unwrap-snow-fall {
+  from {
+    transform: translate3d(var(--drift-start, 0), -10vh, 0);
+  }
+  to {
+    transform: translate3d(var(--drift-end, 0), 110vh, 0);
+  }
+}
+
+@keyframes unwrap-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes unwrap-card-settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.unwrap-snowflake {
+  position: absolute;
+  top: 0;
+  left: var(--left, 50%);
+  width: var(--size, 6px);
+  height: var(--size, 6px);
+  border-radius: 999px;
+  background: #fff;
+  opacity: var(--opacity, 0.8);
+  animation: unwrap-snow-fall var(--duration, 12s) linear var(--delay, 0s)
+    infinite;
+  will-change: transform;
+}
+
+.unwrap-window-glow {
+  animation: unwrap-glow-pulse 5s ease-in-out infinite;
+}
+
+.unwrap-card-settle {
+  animation: unwrap-card-settle 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unwrap-snowflake,
+  .unwrap-window-glow,
+  .unwrap-card-settle {
+    animation: none !important;
+  }
+}
